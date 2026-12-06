@@ -1,9 +1,23 @@
 # LAMAA | لمعة
 
-Customer-facing Phase 1 prototype for Jeddah. Arabic RTL and English. No admin, dispatch, payment or backend.
+Customer-facing Phase 1 prototype for Jeddah. Arabic RTL and English LTR. No admin, dispatch, payment or backend.
 
-Run `npm start` with Node.js 20+ and open http://localhost:4173. Run `npm test` for booking-domain tests. Static deployment: publish the repository root (no build required); only public assets should be hosted in production.
+## Run
+Requires Node.js 20+. No dependencies.
+```sh
+npm start
+npm test
+```
+Open http://localhost:4173. For a static deployment use the root index.html and src/ assets; no build is required. No deployment is performed by this commit.
 
-See `src/config.mjs` for editable demo packages, hours, service areas and WhatsApp configuration. Prices, time slots and availability are illustrative, not approved. No live WhatsApp destination is configured by default; copy the request instead. A request is not a confirmed booking. Do not enter real customer data in a public repository.
+## Structure
+- index.html — customer sections and accessible form
+- src/config.mjs — editable sample rates, districts, hours and WhatsApp number
+- src/booking.mjs — validation, pricing and message construction
+- src/i18n.mjs — language strings
+- src/app.mjs — UI state and events
+- src/styles.css — mobile-first brand styling
+- tests/booking.test.mjs — domain tests
+- docs/PRODUCT.md — decisions, launch gates and manual QA
 
-See `docs/PRODUCT.md` for launch gates, decisions and manual QA.
+Demo prices, availability and time slots are not approved. No live WhatsApp destination is configured; copy the request instead. A request is not a confirmed booking. No real customer data in this public repository. No payment integrations.

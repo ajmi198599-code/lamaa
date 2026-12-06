@@ -1,0 +1,11 @@
+# Phase 1 product decisions / قرارات المنتج
+- Scope: customer only, Jeddah, Arabic RTL and English LTR; responsive static site first. No native app build in this release.
+- Dependency-free ES modules chosen for a small, portable foundation. Later migrate only if complexity requires it.
+- Config contains illustrative package hourly rates, suggested workers/hours, sample districts, time slots. No live inventory, tax, VAT or travel fees are assumed; pricing is not approved.
+- Flow: package → workers/hours → requested time and district → consent → review → copy or WhatsApp click-to-chat (disabled until a valid company number is configured). No auto-send. Edits invalidate reviewed request.
+- Status means local draft / ready to send / WhatsApp opened; no server-side booking status or confirmation. No persistent customer data or analytics.
+- No dispatch, admin, accounting, driver scheduling, worker roster or payments. Apple Pay, Tabby, Tamara are future merchant integrations only.
+- Launch gates: owner-approved package and VAT policy, service coverage and time windows, official WhatsApp number, business identity and privacy/terms review, licensed brand assets, review of real-device accessibility and handoff. Update demo flags, wording, robots and metadata only after sign-off.
+- Design hypothesis: transparent prices and one review step reduce abandonment. Validate with 5 representative users; target 4/5 completing a mock booking without help. No data collected in current version.
+- Manual QA: 320/375/768/1440 px, keyboard only, switch languages after filling form, past dates and times, invalid quantities, edit after review, copy fallback, check disabled WhatsApp and configured test number in a nonproduction environment. Confirm no PII persists on refresh. Target WCAG 2.2 AA and mobile Lighthouse performance/accessibility >=90 (targets, not measured).
+- Roadmap: foundation → real-device QA + approved visual assets → approved commercial config and privacy copy → staging deployment → launch review. Separate phase 2 operations app later.

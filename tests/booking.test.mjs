@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {config} from '../src/config.mjs';
+import {estimate,validate,localDate,makeMessage,whatsappUrl} from '../src/booking.mjs';
+const now=new Date('2026-12-06T17:00:00Z');
+const o={"package":"essential","workers":1,"hours":3,"date":"2027-01-01","time":"08:00","area":"safa","address":"Example","notes":"","consent":true};
+test('base package total',()=>assert.equal(estimate(config,o),90));
+test('team total',()=>assert.equal(estimate(config,{...o,package:'team',workers:4,hours:4}),416));
+test('valid request',()=>assert.deepEqual(validate(config,o,now),[]));
+test('invalid calendar date',()=>assert.ok(validate(config,{...o,date:'2026-02-30'},now).includes('date')));
+test('past same-day time',()=>assert.ok(validate(config,{...o,date:'2026-12-06',time:'08:00'},now).includes('time')));
+test('consent required',()=>assert.ok(validate(config,{...o,consent:false},now).includes('consent')));
+test('unknown district',()=>assert.ok(validate(config,{...o,area:'x'},now).includes('area')));
+test('blank number disables handoff',()=>assert.equal(whatsappUrl('','hello'),null));
+test('encoding',()=>assert.ok(whatsappUrl('966500000000','a & b').endsWith('a%20%26%20b')));
+test('Arabic message includes estimate',()=>assert.ok(makeMessage(config,o,'ar').includes('90 SAR')));
+test('Saudi date rollover',()=>assert.equal(localDate(new Date('2026-12-06T22:00:00Z')),'2026-12-07'));
+test('invalid quantity',()=>assert.throws(()=>estimate(config,{...o,workers:-1})));
