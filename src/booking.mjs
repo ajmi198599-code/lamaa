@@ -1,7 +1,9 @@
+import {planDetails} from './plans.mjs';
 export function estimate(config, order) {
  const p=config.packages.find(p=>p.id===order.package);
  if(!p||!config.workers.includes(order.workers)||!config.hours.includes(order.hours)||!Number.isFinite(p.rate)||p.rate<0) throw new Error("Invalid package or quantity");
- return Math.round(p.rate*order.workers*order.hours*100)/100;
+ const {visits}=planDetails(order);
+ return Math.round(p.rate*order.workers*order.hours*visits*100)/100;
 }
 
 export function localDate(now=new Date()) { const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);return ["year","month","day"].map(k=>parts.find(p=>p.type===k).value).join("-");}
@@ -21,8 +23,9 @@ export function validate(config, o, now=new Date()) {
 }
 
 export function makeMessage(config,o,lang) {
+ const {mode,visits,nationality}=planDetails(o);
  const a=lang==="ar", p=config.packages.find(p=>p.id===o.package), area=config.areas.find(x=>x.id===o.area);
- return [a?"طلب حجز لمعة — غير مؤكد":"LAMAA booking request — unconfirmed",(a?"الحزمة: ":"Package: ")+p[lang],(a?"العاملات: ":"Cleaners: ")+o.workers,(a?"الساعات: ":"Hours: ")+o.hours,(a?"الموعد المطلوب: ":"Requested: ")+o.date+" "+o.time+" (AST)",(a?"الحي: ":"Area: ")+area[lang],(a?"العنوان: ":"Address: ")+o.address,(a?"ملاحظات: ":"Notes: ")+(o.notes||"—"),(a?"السعر التجريبي التقديري: ":"Demo estimate: ")+estimate(config,o)+" SAR"].join("\n");
+ return [a?"طلب حجز لمعة — غير مؤكد":"LAMAA booking request — unconfirmed",(a?"نوع الخدمة: ":"Service: ")+mode[lang],(a?"عدد الزيارات: ":"Visits: ")+visits,(a?"الجنسية المفضلة (حسب التوفر): ":"Nationality preference (subject to availability): ")+nationality[lang],(a?"الحزمة: ":"Package: ")+p[lang],(a?"العاملات: ":"Cleaners: ")+o.workers,(a?"الساعات: ":"Hours: ")+o.hours,(a?"الموعد الأول المطلوب: ":"Requested first visit: ")+o.date+" "+o.time+" (AST)",(a?"الحي: ":"Area: ")+area[lang],(a?"العنوان: ":"Address: ")+o.address,(a?"ملاحظات: ":"Notes: ")+(o.notes||"—"),(a?"السعر التجريبي التقديري: ":"Demo estimate: ")+estimate(config,o)+" SAR"].join("\n");
 }
 
 export function whatsappUrl(number,message){return /^[1-9]\d{7,14}$/.test(number)? "https://wa.me/"+number+"?text="+encodeURIComponent(message):null;}

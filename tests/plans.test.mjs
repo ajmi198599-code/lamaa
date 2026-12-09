@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {config} from '../src/config.mjs';
+import {estimate,makeMessage,validate} from '../src/booking.mjs';
+import {planDetails} from '../src/plans.mjs';
+const o={package:'essential',workers:1,hours:3,date:'2027-01-01',time:'08:00',area:'safa',address:'Example',notes:'',consent:true};
+test('recurring 4 visits',()=>assert.equal(estimate(config,{...o,mode:'recurring',visits:4}),360));
+test('credits 8 visits',()=>assert.equal(estimate(config,{...o,mode:'credits',visits:8}),720));
+test('single cannot request multiple visits',()=>assert.throws(()=>estimate(config,{...o,mode:'single',visits:4})));
+test('reject unlisted nationality',()=>assert.throws(()=>planDetails({nationality:'unknown'})));
+test('reject unknown service',()=>assert.throws(()=>planDetails({mode:'resident'})));
+test('review includes preferences in English',()=>assert.match(makeMessage(config,{...o,mode:'credits',visits:8,nationality:'ph'},'en'),/Visits: 8/));
+test('demo choice does not imply availability',()=>assert.match(makeMessage(config,{...o,nationality:'ph'},'ar'),/حسب التوفر/));
+test('reject tampered credit count',()=>assert.ok(validate(config,{...o,mode:'credits',visits:5},new Date('2026-12-09T10:00:00Z')).length));
