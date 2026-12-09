@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {requestSnapshot,historyMetrics,repeatFields} from '../src/history.mjs';import {scenario} from '../src/owner-model.mjs';import {config} from '../src/config.mjs';import {validate,makeMessage} from '../src/booking.mjs';
+const o={mode:'recurring',visits:4,nationality:'any',package:'essential',workers:1,hours:3,supplies:'quote',sameWorker:true,date:'2027-01-01',time:'08:00',area:'safa',address:'EXAMPLE',notes:'EXAMPLE',consent:true};
+test('history omits PII and consent',()=>{let r=requestSnapshot(o,360,1);for(const k of ['date','time','area','address','notes','consent'])assert.equal(k in r,false);assert.deepEqual(historyMetrics([r]),{requests:1,visits:4});assert.equal(repeatFields(r).sameWorker,true)});
+test('supplies quote and worker preference are explicit',()=>{const msg=makeMessage(config,o,'en');assert.match(msg,/Separate quote requested/);assert.match(msg,/Same cleaner if available: Yes/)});
+test('invalid supply preference rejected',()=>assert.ok(validate(config,{...o,supplies:'invalid'},new Date('2026-12-09T10:00:00Z')).includes('supplies')));
+test('owner scenario math',()=>assert.deepEqual(scenario({customers:100,visits:4,price:90,cost:60,fixed:5000}),{totalVisits:400,revenue:36000,variable:24000,margin:12000,net:7000,breakeven:167}));
+test('no finite break-even below variable cost',()=>assert.equal(scenario({customers:10,visits:1,price:30,cost:40,fixed:10}).breakeven,null));
+test('reject invalid assumptions',()=>assert.throws(()=>scenario({customers:-1,visits:4,price:90,cost:60,fixed:0})));

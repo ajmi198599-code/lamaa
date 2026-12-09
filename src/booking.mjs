@@ -18,6 +18,7 @@ export function validate(config, o, now=new Date()) {
  if(!config.areas.some(a=>a.id===o.area)) errors.push("area");
  if(!String(o.address||"").trim()||String(o.address).length>200) errors.push("address");
  if(String(o.notes||"").length>300) errors.push("notes");
+ if(o.supplies!==undefined&&!['own','quote'].includes(o.supplies)) errors.push('supplies');
  if(!o.consent) errors.push("consent");
  return errors;
 }
@@ -25,7 +26,7 @@ export function validate(config, o, now=new Date()) {
 export function makeMessage(config,o,lang) {
  const {mode,visits,nationality}=planDetails(o);
  const a=lang==="ar", p=config.packages.find(p=>p.id===o.package), area=config.areas.find(x=>x.id===o.area);
- return [a?"طلب حجز لمعة — غير مؤكد":"LAMAA booking request — unconfirmed",(a?"نوع الخدمة: ":"Service: ")+mode[lang],(a?"عدد الزيارات: ":"Visits: ")+visits,(a?"الجنسية المفضلة (حسب التوفر): ":"Nationality preference (subject to availability): ")+nationality[lang],(a?"الحزمة: ":"Package: ")+p[lang],(a?"العاملات: ":"Cleaners: ")+o.workers,(a?"الساعات: ":"Hours: ")+o.hours,(a?"الموعد الأول المطلوب: ":"Requested first visit: ")+o.date+" "+o.time+" (AST)",(a?"الحي: ":"Area: ")+area[lang],(a?"العنوان: ":"Address: ")+o.address,(a?"ملاحظات: ":"Notes: ")+(o.notes||"—"),(a?"السعر التجريبي التقديري: ":"Demo estimate: ")+estimate(config,o)+" SAR"].join("\n");
+ return [a?"طلب حجز لمعة — غير مؤكد":"LAMAA booking request — unconfirmed",(a?"نوع الخدمة: ":"Service: ")+mode[lang],(a?"عدد الزيارات: ":"Visits: ")+visits,(a?"الجنسية المفضلة (حسب التوفر): ":"Nationality preference (subject to availability): ")+nationality[lang],(a?"مواد التنظيف: ":"Supplies: ")+(o.supplies==="quote"?(a?"طلب عرض سعر منفصل":"Separate quote requested"):(a?"متوفرة لدى العميل":"Customer supplied")),(a?"طلب نفس العاملة إن توفرت: ":"Same cleaner if available: ")+(o.sameWorker?(a?"نعم":"Yes"):(a?"لا":"No")),(a?"الحزمة: ":"Package: ")+p[lang],(a?"العاملات: ":"Cleaners: ")+o.workers,(a?"الساعات: ":"Hours: ")+o.hours,(a?"الموعد الأول المطلوب: ":"Requested first visit: ")+o.date+" "+o.time+" (AST)",(a?"الحي: ":"Area: ")+area[lang],(a?"العنوان: ":"Address: ")+o.address,(a?"ملاحظات: ":"Notes: ")+(o.notes||"—"),(a?"السعر التجريبي التقديري: ":"Demo estimate: ")+estimate(config,o)+" SAR"].join("\n");
 }
 
 export function whatsappUrl(number,message){return /^[1-9]\d{7,14}$/.test(number)? "https://wa.me/"+number+"?text="+encodeURIComponent(message):null;}

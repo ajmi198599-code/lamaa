@@ -24,3 +24,6 @@ Demo prices, availability and time slots are not approved. No live WhatsApp dest
 
 ## V2 development
 See [V2 roadmap](docs/V2-ROADMAP.md). Service preferences and visit-package requests are demo-only; no purchased credits or real subscriptions.
+
+## Sprint 02
+Customer dashboard and hypothetical [owner scenario](owner-preview.html). See [scope and launch gates](docs/SPRINT-02.md).
