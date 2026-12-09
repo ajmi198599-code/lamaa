@@ -21,3 +21,6 @@ Open http://localhost:4173. For a static deployment use the root index.html and 
 - docs/PRODUCT.md — decisions, launch gates and manual QA
 
 Demo prices, availability and time slots are not approved. No live WhatsApp destination is configured; copy the request instead. A request is not a confirmed booking. No real customer data in this public repository. No payment integrations.
+
+## V2 development
+See [V2 roadmap](docs/V2-ROADMAP.md). Service preferences and visit-package requests are demo-only; no purchased credits or real subscriptions.
